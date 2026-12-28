@@ -6,4 +6,92 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Mulish', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'Spline Sans Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --color-primary: #001535;
+    --color-primary-container: #0F2A52;
+    --color-accent: #C99700;
+    --color-accent-soft: #FEF3C7;
+    --color-on-accent: #261A00;
+
+    --color-surface: #FAF9FD;
+    --color-surface-lowest: #FFFFFF;
+    --color-surface-low: #F4F3F7;
+    --color-surface-mid: #EFEDF1;
+    --color-surface-high: #E9E7EB;
+    --color-surface-highest: #E3E2E6;
+    --color-on-surface: #1A1B1E;
+    --color-on-surface-muted: #44474E;
+    --color-outline: #74777F;
+    --color-outline-variant: #C4C6D0;
+
+    --color-success: #15803D;
+    --color-success-container: #DCFCE7;
+    --color-on-success: #14532D;
+    --color-warning: #B45309;
+    --color-warning-container: #FEF3C7;
+    --color-on-warning: #78350F;
+    --color-danger: #BA1A1A;
+    --color-danger-container: #FFDAD6;
+    --color-on-danger: #93000A;
+
+    --radius-sm: 4px;
+    --radius-default: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-pill: 9999px;
 }
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+    body {
+        @apply bg-surface text-on-surface font-sans antialiased;
+    }
+    h1, h2, h3, h4 {
+        font-family: var(--font-display);
+        @apply font-bold tracking-tight text-primary;
+    }
+    a {
+        @apply transition-colors duration-150;
+    }
+}
+
+@layer components {
+    .container-page {
+        @apply mx-auto w-full max-w-7xl px-6;
+    }
+    .btn-primary {
+        @apply inline-flex items-center justify-center gap-2 rounded-[8px] bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-all duration-150 hover:bg-primary-container focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
+    }
+    .btn-accent {
+        @apply inline-flex items-center justify-center gap-2 rounded-[8px] bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition-all duration-150 hover:brightness-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2;
+    }
+    .btn-outline {
+        @apply inline-flex items-center justify-center gap-2 rounded-[8px] border border-outline-variant bg-transparent px-5 py-2.5 text-sm font-semibold text-primary transition-all duration-150 hover:bg-surface-low focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2;
+    }
+    .card {
+        @apply rounded-[12px] border border-outline-variant/60 bg-surface-lowest shadow-sm transition-all duration-150;
+    }
+    .card-hover {
+        @apply hover:border-primary/20 hover:shadow-md;
+    }
+    .chip {
+        @apply inline-flex items-center rounded-[9999px] px-2.5 py-1 text-[12px] font-semibold;
+    }
+    .input {
+        @apply w-full rounded-[8px] border border-outline-variant bg-surface-lowest px-4 py-2.5 text-sm text-on-surface placeholder:text-outline transition duration-150 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20;
+    }
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-on-surface;
+    }
+    .section-pad {
+        @apply py-12 md:py-16;
+    }
+}
+
+[x-cloak] { display: none !important; }
+

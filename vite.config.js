@@ -11,6 +11,11 @@ export default defineConfig({
             fonts: [
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
+                    styles: ['normal', 'italic'],
+                }),
+                bunny('Mulish', {
+                    weights: [700, 800],
+                    styles: ['normal'],
                 }),
             ],
         }),
