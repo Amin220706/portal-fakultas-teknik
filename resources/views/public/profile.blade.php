@@ -14,10 +14,16 @@
                     <div class="relative mx-auto max-w-md">
                         <div class="absolute -left-4 -top-4 h-24 w-24 rounded-[16px] bg-accent/15"></div>
                         <div class="relative overflow-hidden rounded-[16px] bg-surface-high shadow-md">
-                            <img src="{{ $leader['photo'] }}" alt="{{ $leader['name'] }}" class="aspect-[4/5] w-full object-cover object-top" loading="lazy">
+                            @if ($leader && $leader['photo'])
+                                <img src="{{ $leader['photo'] }}" alt="{{ $leader['name'] }}" class="aspect-[4/5] w-full object-cover object-top" loading="lazy">
+                            @else
+                                <div class="flex aspect-[4/5] w-full items-center justify-center bg-primary/5 text-primary/30">
+                                    <span class="material-symbols-outlined text-[64px]" aria-hidden="true">person</span>
+                                </div>
+                            @endif
                             <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-primary/90 to-transparent p-6 pt-16">
-                                <p class="font-display text-lg font-bold text-white">{{ $leader['name'] }}</p>
-                                <p class="text-sm text-accent">{{ $leader['title'] }}</p>
+                                <p class="font-display text-lg font-bold text-white">{{ $leader['name'] ?? 'Pimpinan Fakultas' }}</p>
+                                <p class="text-sm text-accent">{{ $leader['title'] ?? '' }}</p>
                             </div>
                         </div>
                     </div>
@@ -25,16 +31,18 @@
                 <div class="lg:col-span-7">
                     <x-section-title eyebrow="Tentang Fakultas" title="Membangun Generasi Insinyur yang Berintegritas" />
                     <div class="mt-6 space-y-4 text-[15px] leading-7 text-on-surface-muted">
-                        <p>{{ $leader['greeting'] }}</p>
+                        @if ($leader)
+                            <p>{{ $leader['greeting'] }}</p>
+                        @endif
                         <p>Fakultas Teknik menyelenggarakan berbagai program studi di bidang rekayasa yang didukung oleh dosen berkualitas, kurikulum yang relevan, serta fasilitas pembelajaran dan laboratorium yang memadai. Kami mendorong mahasiswa untuk aktif dalam riset, inovasi, dan kegiatan pengabdian kepada masyarakat.</p>
                     </div>
                     <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
                         <div class="rounded-[12px] border border-outline-variant/60 bg-surface-low p-4 text-center">
-                            <p class="font-display text-2xl font-extrabold text-primary">6</p>
+                            <p class="font-display text-2xl font-extrabold text-primary">{{ $studyProgramCount }}</p>
                             <p class="mt-1 text-xs font-medium text-on-surface-muted">Program Studi</p>
                         </div>
                         <div class="rounded-[12px] border border-outline-variant/60 bg-surface-low p-4 text-center">
-                            <p class="font-display text-2xl font-extrabold text-primary">6+</p>
+                            <p class="font-display text-2xl font-extrabold text-primary">{{ $laboratoryCount }}</p>
                             <p class="mt-1 text-xs font-medium text-on-surface-muted">Laboratorium</p>
                         </div>
                         <div class="rounded-[12px] border border-outline-variant/60 bg-surface-low p-4 text-center">

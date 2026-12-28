@@ -1,4 +1,5 @@
 @extends('layouts.app')
+@use('App\Models\LabSchedule')
 
 @section('title', 'Laboratorium')
 @section('meta_description', 'Direktori laboratorium Fakultas Teknik dan informasi jadwal peminjaman laboratorium.')
@@ -40,55 +41,63 @@
                 </div>
             </div>
 
-            @if(count($laboratories) > 0)
+            @if($laboratories->count() > 0)
                 <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
                     @foreach ($laboratories as $lab)
                         <article class="card card-hover group flex h-full flex-col overflow-hidden">
                             <div class="relative aspect-[16/10] overflow-hidden bg-surface-high">
-                                <img src="{{ $lab['image'] }}" alt="{{ $lab['name'] }}" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]">
+                                @if ($lab->image_url)
+                                    <img src="{{ $lab->image_url }}" alt="{{ $lab->name }}" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]">
+                                @else
+                                    <div class="flex h-full w-full items-center justify-center bg-primary/5 text-primary/30">
+                                        <span class="material-symbols-outlined text-[48px]" aria-hidden="true">science</span>
+                                    </div>
+                                @endif
                                 <div class="absolute left-4 top-4">
-                                    <span class="chip bg-primary text-white shadow-sm">{{ $lab['category'] }}</span>
+                                    <span class="chip bg-primary text-white shadow-sm">{{ $lab->category ?: 'Laboratorium' }}</span>
                                 </div>
                                 <div class="absolute right-4 top-4">
-                                    <span class="chip bg-white/95 text-primary border border-outline-variant/50 shadow-sm">{{ $lab['code'] }}</span>
+                                    <span class="chip bg-white/95 text-primary border border-outline-variant/50 shadow-sm">{{ $lab->code }}</span>
                                 </div>
                             </div>
                             <div class="flex flex-1 flex-col p-6">
-                                <h2 class="font-display text-[19px] font-bold leading-snug text-primary">{{ $lab['name'] }}</h2>
-                                <p class="mt-2 text-sm leading-6 text-on-surface-muted">{{ $lab['description'] }}</p>
+                                <h2 class="font-display text-[19px] font-bold leading-snug text-primary">{{ $lab->name }}</h2>
+                                <p class="mt-2 text-sm leading-6 text-on-surface-muted">{{ $lab->description }}</p>
 
                                 <dl class="mt-5 space-y-3 text-sm">
                                     <div class="flex items-start gap-3">
                                         <span class="material-symbols-outlined mt-0.5 text-[18px] text-accent" aria-hidden="true">location_on</span>
                                         <div>
                                             <dt class="sr-only">Lokasi</dt>
-                                            <dd class="text-on-surface-muted">{{ $lab['location'] }}</dd>
+                                            <dd class="text-on-surface-muted">{{ $lab->location }}</dd>
                                         </div>
                                     </div>
                                     <div class="flex items-start gap-3">
                                         <span class="material-symbols-outlined mt-0.5 text-[18px] text-accent" aria-hidden="true">groups</span>
                                         <div>
                                             <dt class="sr-only">Kapasitas</dt>
-                                            <dd class="text-on-surface-muted">Kapasitas {{ $lab['capacity'] }} orang</dd>
+                                            <dd class="text-on-surface-muted">Kapasitas {{ $lab->capacity }} orang</dd>
                                         </div>
                                     </div>
                                     <div class="flex items-start gap-3">
                                         <span class="material-symbols-outlined mt-0.5 text-[18px] text-accent" aria-hidden="true">person</span>
                                         <div>
                                             <dt class="sr-only">Penanggung jawab</dt>
-                                            <dd class="text-on-surface-muted">{{ $lab['head'] }}</dd>
+                                            <dd class="text-on-surface-muted">{{ $lab->head }}</dd>
                                         </div>
                                     </div>
                                 </dl>
 
-                                <div class="mt-5 border-t border-outline-variant/50 pt-4">
-                                    <p class="text-[12px] font-semibold uppercase tracking-wide text-on-surface-muted">Fasilitas</p>
-                                    <div class="mt-3 flex flex-wrap gap-2">
-                                        @foreach ($lab['facilities'] as $facility)
-                                            <span class="inline-flex items-center rounded-[6px] bg-surface-low px-2.5 py-1 text-[11px] font-medium text-on-surface-muted ring-1 ring-outline-variant/40">{{ $facility }}</span>
-                                        @endforeach
+                                @if ($lab->facilities)
+                                    <div class="mt-5 border-t border-outline-variant/50 pt-4">
+                                        <p class="text-[12px] font-semibold uppercase tracking-wide text-on-surface-muted">Fasilitas</p>
+                                        <div class="mt-3 flex flex-wrap gap-2">
+                                            @foreach ($lab->facilities as $facility)
+                                                <span class="inline-flex items-center rounded-[6px] bg-surface-low px-2.5 py-1 text-[11px] font-medium text-on-surface-muted ring-1 ring-outline-variant/40">{{ $facility }}</span>
+                                            @endforeach
+                                        </div>
                                     </div>
-                                </div>
+                                @endif
                             </div>
                         </article>
                     @endforeach
@@ -134,31 +143,31 @@
                         <tbody class="divide-y divide-outline-variant/40 bg-surface-lowest">
                             @forelse ($schedules as $schedule)
                                 @php
-                                    $statusClass = match($schedule['status']) {
-                                        'Disetujui' => 'bg-success-container text-on-success',
-                                        'Menunggu' => 'bg-warning-container text-on-warning',
-                                        'Ditolak' => 'bg-danger-container text-on-danger',
+                                    $statusClass = match($schedule->status) {
+                                        LabSchedule::STATUS_APPROVED => 'bg-success-container text-on-success',
+                                        LabSchedule::STATUS_PENDING => 'bg-warning-container text-on-warning',
+                                        LabSchedule::STATUS_REJECTED => 'bg-danger-container text-on-danger',
                                         default => 'bg-surface-low text-on-surface-muted',
                                     };
-                                    $statusIcon = match($schedule['status']) {
-                                        'Disetujui' => 'check_circle',
-                                        'Menunggu' => 'schedule',
-                                        'Ditolak' => 'cancel',
+                                    $statusIcon = match($schedule->status) {
+                                        LabSchedule::STATUS_APPROVED => 'check_circle',
+                                        LabSchedule::STATUS_PENDING => 'schedule',
+                                        LabSchedule::STATUS_REJECTED => 'cancel',
                                         default => 'info',
                                     };
                                 @endphp
                                 <tr class="hover:bg-surface-low/60 transition-colors">
                                     <td class="px-5 py-4">
-                                        <p class="font-medium text-primary">{{ $schedule['lab'] }}</p>
+                                        <p class="font-medium text-primary">{{ $schedule->laboratory?->name }}</p>
                                     </td>
-                                    <td class="px-5 py-4 text-on-surface-muted">{{ $schedule['activity'] }}</td>
-                                    <td class="px-5 py-4 text-on-surface-muted">{{ $schedule['borrower'] }}</td>
-                                    <td class="px-5 py-4 text-on-surface-muted whitespace-nowrap">{{ \Illuminate\Support\Carbon::parse($schedule['date'])->locale('id')->translatedFormat('d M Y') }}</td>
-                                    <td class="px-5 py-4 text-on-surface-muted whitespace-nowrap">{{ $schedule['time'] }}</td>
+                                    <td class="px-5 py-4 text-on-surface-muted">{{ $schedule->activity }}</td>
+                                    <td class="px-5 py-4 text-on-surface-muted">{{ $schedule->borrower }}</td>
+                                    <td class="px-5 py-4 text-on-surface-muted whitespace-nowrap">{{ \Illuminate\Support\Carbon::parse($schedule->date)->locale('id')->translatedFormat('d M Y') }}</td>
+                                    <td class="px-5 py-4 text-on-surface-muted whitespace-nowrap">{{ $schedule->time_range }}</td>
                                     <td class="px-5 py-4">
                                         <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-semibold {{ $statusClass }}">
                                             <span class="material-symbols-outlined text-[15px]" aria-hidden="true" style="font-variation-settings:'FILL' 1">{{ $statusIcon }}</span>
-                                            {{ $schedule['status'] }}
+                                            {{ $schedule->status }}
                                         </span>
                                     </td>
                                 </tr>
@@ -172,7 +181,7 @@
                 </div>
             </div>
 
-            <p class="mt-4 text-[12px] text-on-surface-muted">* Jadwal yang ditampilkan merupakan data contoh. Pengelolaan jadwal dilakukan oleh admin melalui sistem.</p>
+            <p class="mt-4 text-[12px] text-on-surface-muted">* Jadwal yang ditampilkan diperbarui oleh admin melalui panel pengelola.</p>
         </div>
     </section>
 @endsection

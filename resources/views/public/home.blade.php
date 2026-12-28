@@ -4,7 +4,7 @@
 
 @section('content')
     {{-- Hero Slider --}}
-    <section class="relative bg-primary text-white overflow-hidden" x-data="{ active: 0, total: {{ count($slides) }}, timer: null, start() { this.stop(); this.timer = setInterval(() => { this.active = (this.active + 1) % this.total }, 6000) }, stop() { if (this.timer) { clearInterval(this.timer); this.timer = null } } }" x-init="start()" @mouseenter="stop()" @mouseleave="start()">
+    <section class="relative bg-primary text-white overflow-hidden" x-data="{ active: 0, total: Math.max(1, {{ $slides->count() }}), timer: null, start() { this.stop(); this.timer = setInterval(() => { this.active = (this.active + 1) % this.total }, 6000) }, stop() { if (this.timer) { clearInterval(this.timer); this.timer = null } } }" x-init="start()" @mouseenter="stop()" @mouseleave="start()">
         <div class="relative min-h-[560px] md:min-h-[620px]">
             @foreach ($slides as $i => $slide)
                 <div class="absolute inset-0"
@@ -16,28 +16,28 @@
                      x-transition:leave-start="opacity-100"
                      x-transition:leave-end="opacity-0"
                      @if($i !== 0) style="display:none" @endif>
-                    <img src="{{ $slide['image'] }}" alt="{{ $slide['title'] }}" class="absolute inset-0 h-full w-full object-cover" @if($i === 0) fetchpriority="high" @else loading="lazy" @endif>
+                    <img src="{{ $slide->image_url }}" alt="{{ $slide->title }}" class="absolute inset-0 h-full w-full object-cover" @if($i === 0) fetchpriority="high" @else loading="lazy" @endif>
                     <div class="absolute inset-0 bg-gradient-to-r from-[#001535]/92 via-[#001535]/75 to-[#001535]/30"></div>
                     <div class="absolute inset-0 bg-gradient-to-t from-[#001535]/60 via-transparent to-[#001535]/20"></div>
                     <div class="container-page relative flex min-h-[560px] md:min-h-[620px] items-center py-16">
                         <div class="max-w-2xl">
                             <p class="inline-flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.18em] text-accent">
                                 <span class="inline-block h-px w-8 bg-accent"></span>
-                                {{ $slide['eyebrow'] }}
+                                {{ $slide->eyebrow }}
                             </p>
                             <h1 class="mt-5 font-display text-[36px] font-extrabold leading-[1.12] tracking-tight text-white md:text-[48px] lg:text-[54px]">
-                                {{ $slide['title'] }}
+                                {{ $slide->title }}
                             </h1>
                             <p class="mt-6 max-w-xl text-[16px] leading-7 text-white/80 md:text-[17px]">
-                                {{ $slide['description'] }}
+                                {{ $slide->description }}
                             </p>
                             <div class="mt-8 flex flex-wrap items-center gap-4">
-                                <a href="{{ $slide['primary_url'] }}" class="btn-accent">
-                                    {{ $slide['primary_label'] }}
+                                <a href="{{ $slide->primary_url }}" class="btn-accent">
+                                    {{ $slide->primary_label }}
                                     <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
                                 </a>
-                                <a href="{{ $slide['secondary_url'] }}" class="inline-flex items-center gap-2 rounded-[8px] border border-white/30 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/10 hover:border-white/50">
-                                    {{ $slide['secondary_label'] }}
+                                <a href="{{ $slide->secondary_url }}" class="inline-flex items-center gap-2 rounded-[8px] border border-white/30 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/10 hover:border-white/50">
+                                    {{ $slide->secondary_label }}
                                 </a>
                             </div>
                         </div>
@@ -69,6 +69,7 @@
     </section>
 
     {{-- Sambutan Pimpinan --}}
+    @if ($leader)
     <section class="section-pad bg-surface-lowest">
         <div class="container-page">
             <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-14">
@@ -77,7 +78,13 @@
                         <div class="absolute -left-4 -top-4 h-24 w-24 rounded-[16px] bg-accent/15"></div>
                         <div class="absolute -bottom-4 -right-4 h-32 w-32 rounded-[16px] border-2 border-accent/30"></div>
                         <div class="relative overflow-hidden rounded-[16px] bg-surface-high shadow-md">
-                            <img src="{{ $leader['photo'] }}" alt="{{ $leader['name'] }}" class="aspect-[4/5] w-full object-cover object-top" loading="lazy">
+                            @if ($leader['photo'])
+                                <img src="{{ $leader['photo'] }}" alt="{{ $leader['name'] }}" class="aspect-[4/5] w-full object-cover object-top" loading="lazy">
+                            @else
+                                <div class="flex aspect-[4/5] w-full items-center justify-center bg-primary/5 text-primary/30">
+                                    <span class="material-symbols-outlined text-[64px]" aria-hidden="true">person</span>
+                                </div>
+                            @endif
                             <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-primary/90 to-transparent p-6 pt-16">
                                 <p class="font-display text-lg font-bold text-white">{{ $leader['name'] }}</p>
                                 <p class="text-sm text-accent">{{ $leader['title'] }}</p>
@@ -103,6 +110,7 @@
             </div>
         </div>
     </section>
+    @endif
 
     {{-- Berita Terbaru --}}
     <section class="section-pad bg-surface">
@@ -143,16 +151,16 @@
                         @foreach ($announcements as $announcement)
                             <div class="card card-hover flex gap-5 p-5">
                                 <div class="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-[10px] bg-accent-soft text-on-accent">
-                                    <span class="font-display text-lg font-extrabold leading-none">{{ \Illuminate\Support\Carbon::parse($announcement['date'])->format('d') }}</span>
-                                    <span class="mt-1 text-[10px] font-bold uppercase tracking-wide">{{ \Illuminate\Support\Carbon::parse($announcement['date'])->locale('id')->translatedFormat('M') }}</span>
+                                    <span class="font-display text-lg font-extrabold leading-none">{{ $announcement->published_at->format('d') }}</span>
+                                    <span class="mt-1 text-[10px] font-bold uppercase tracking-wide">{{ $announcement->published_at->locale('id')->translatedFormat('M') }}</span>
                                 </div>
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <span class="chip bg-surface-low text-primary border border-outline-variant/60">{{ $announcement['category'] }}</span>
-                                        <span class="text-[12px] text-on-surface-muted">{{ \Illuminate\Support\Carbon::parse($announcement['date'])->locale('id')->translatedFormat('d F Y') }}</span>
+                                        <span class="chip bg-surface-low text-primary border border-outline-variant/60">{{ $announcement->category }}</span>
+                                        <span class="text-[12px] text-on-surface-muted">{{ $announcement->published_at->locale('id')->translatedFormat('d F Y') }}</span>
                                     </div>
-                                    <h3 class="mt-2 font-display text-[16px] font-bold text-primary">{{ $announcement['title'] }}</h3>
-                                    <p class="mt-1.5 text-sm leading-6 text-on-surface-muted">{{ $announcement['content'] }}</p>
+                                    <h3 class="mt-2 font-display text-[16px] font-bold text-primary">{{ $announcement->title }}</h3>
+                                    <p class="mt-1.5 text-sm leading-6 text-on-surface-muted">{{ $announcement->excerpt ?: $announcement->body }}</p>
                                 </div>
                             </div>
                         @endforeach
@@ -177,15 +185,15 @@
                     <div class="card card-hover group p-6">
                         <div class="flex items-start justify-between gap-4">
                             <div class="flex h-12 w-12 items-center justify-center rounded-[12px] bg-primary/5 text-primary ring-1 ring-primary/10 group-hover:bg-primary group-hover:text-accent transition-colors duration-150">
-                                <span class="material-symbols-outlined text-[26px]" aria-hidden="true">{{ $program['icon'] }}</span>
+                                <span class="material-symbols-outlined text-[26px]" aria-hidden="true">{{ $program->icon }}</span>
                             </div>
-                            <span class="chip bg-accent-soft text-on-accent">{{ $program['degree'] }}</span>
+                            <span class="chip bg-accent-soft text-on-accent">{{ $program->degree }}</span>
                         </div>
-                        <h3 class="mt-5 font-display text-[18px] font-bold text-primary">{{ $program['name'] }}</h3>
-                        <p class="mt-2 text-sm leading-6 text-on-surface-muted">{{ $program['description'] }}</p>
+                        <h3 class="mt-5 font-display text-[18px] font-bold text-primary">{{ $program->name }}</h3>
+                        <p class="mt-2 text-sm leading-6 text-on-surface-muted">{{ $program->description }}</p>
                         <div class="mt-5 flex items-center gap-2 text-[12px] font-medium text-on-surface-muted">
                             <span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">verified</span>
-                            Akreditasi {{ $program['accreditation'] }}
+                            Akreditasi {{ $program->accreditation }}
                         </div>
                     </div>
                 @endforeach
@@ -207,15 +215,15 @@
                 @foreach ($facilities as $facility)
                     <article class="card card-hover group overflow-hidden">
                         <div class="relative aspect-[4/3] overflow-hidden bg-surface-high">
-                            <img src="{{ $facility['image'] }}" alt="{{ $facility['name'] }}" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]">
+                            <img src="{{ $facility->image_url }}" alt="{{ $facility->name }}" loading="lazy" class="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]">
                             <div class="absolute inset-0 bg-gradient-to-t from-primary/50 via-transparent to-transparent"></div>
                             <div class="absolute bottom-4 left-4 flex h-10 w-10 items-center justify-center rounded-[10px] bg-white/90 text-primary shadow-sm">
-                                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">{{ $facility['icon'] }}</span>
+                                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">{{ $facility->icon }}</span>
                             </div>
                         </div>
                         <div class="p-5">
-                            <h3 class="font-display text-[17px] font-bold text-primary">{{ $facility['name'] }}</h3>
-                            <p class="mt-2 text-sm leading-6 text-on-surface-muted">{{ $facility['description'] }}</p>
+                            <h3 class="font-display text-[17px] font-bold text-primary">{{ $facility->name }}</h3>
+                            <p class="mt-2 text-sm leading-6 text-on-surface-muted">{{ $facility->description }}</p>
                         </div>
                     </article>
                 @endforeach
@@ -236,12 +244,12 @@
                                 <span class="material-symbols-outlined text-[18px]" style="font-variation-settings:'FILL' 1" aria-hidden="true">star</span>
                             @endfor
                         </div>
-                        <p class="mt-5 text-[15px] leading-7 text-white/80">“{{ $t['quote'] }}”</p>
+                        <p class="mt-5 text-[15px] leading-7 text-white/80">“{{ $t->quote }}”</p>
                         <div class="mt-6 flex items-center gap-4 border-t border-white/10 pt-5">
-                            <img src="{{ $t['photo'] }}" alt="{{ $t['name'] }}" loading="lazy" class="h-12 w-12 rounded-full object-cover ring-2 ring-accent/40">
+                            <img src="{{ $t->photo_url }}" alt="{{ $t->name }}" loading="lazy" class="h-12 w-12 rounded-full object-cover ring-2 ring-accent/40">
                             <div>
-                                <p class="font-display text-sm font-bold text-white">{{ $t['name'] }}</p>
-                                <p class="text-[12px] text-white/60">{{ $t['role'] }}</p>
+                                <p class="font-display text-sm font-bold text-white">{{ $t->name }}</p>
+                                <p class="text-[12px] text-white/60">{{ $t->role }}</p>
                             </div>
                         </div>
                     </article>
