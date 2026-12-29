@@ -70,7 +70,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('home') }}" class="flex-1 rounded-[8px] border border-white/25 px-3 py-2 text-center text-xs font-medium text-white/90 hover:bg-white/10">Lihat Portal</a>
+                <a href="{{ route('home') }}" class="flex-1 rounded-[8px] border border-white/25 px-3 py-2 text-center text-xs font-medium text-white/90 hover:bg-white/10">Lihat Website</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="rounded-[8px] border border-white/25 px-3 py-2 text-white/90 hover:bg-white/10" aria-label="Keluar">

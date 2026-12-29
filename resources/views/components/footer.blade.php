@@ -62,7 +62,11 @@
             <p>&copy; {{ date('Y') }} {{ $siteName }}. Seluruh hak cipta dilindungi.</p>
             <div class="flex items-center gap-4">
                 <p class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px] text-accent/70" aria-hidden="true">verified_user</span>Portal Resmi Institusi</p>
-                <a href="{{ route('login') }}" class="text-white/55 underline-offset-4 hover:text-white hover:underline">Login Admin</a>
+                @guest
+                    <a href="{{ route('login') }}" class="text-white/55 underline-offset-4 hover:text-white hover:underline">Login Admin</a>
+                @else
+                    <a href="{{ route('admin.dashboard') }}" class="text-white/55 underline-offset-4 hover:text-white hover:underline">Dashboard</a>
+                @endguest
             </div>
         </div>
     </div>

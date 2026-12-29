@@ -129,4 +129,42 @@ class AuthenticationTest extends TestCase
             'password' => 'password',
         ])->assertNotFound();
     }
+
+    public function test_footer_link_switches_between_guest_and_authenticated_user(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Login Admin')
+            ->assertSee('href="'.route('login').'"', false)
+            ->assertDontSee('>Dashboard</a>', false);
+
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('Dashboard')
+            ->assertSee('href="'.route('admin.dashboard').'"', false)
+            ->assertDontSee('Login Admin');
+    }
+
+    public function test_authenticated_user_opening_login_page_is_redirected_to_dashboard(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get(route('login'))
+            ->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_admin_layout_has_lihat_website_link_to_home(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('Lihat Website')
+            ->assertSee('href="'.route('home').'"', false);
+    }
 }
